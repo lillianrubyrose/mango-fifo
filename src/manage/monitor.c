@@ -8,6 +8,7 @@
 #include "mango/dispatch/bind.h"
 #include "mango/draw/title-message-bar.h"
 #include "mango/ext-protocol/ext-workspace.h"
+#include "mango/ext-protocol/fifo.h"
 #include "mango/ext-protocol/foreign-toplevel.h"
 #include "mango/ext-protocol/hdr.h"
 #include "mango/ext-protocol/tearing.h"
@@ -1423,7 +1424,10 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 	if (workspace_overview_is_active())
 		workspace_overview_prepare_output_frame(m);
 
-	mango_scene_output_commit(m->scene_output, &m->pending);
+	if (mango_scene_output_commit(m->scene_output, &m->pending)) {
+		mango_fifo_manager_v1_output_latched(server.fifo_manager,
+											 m->wlr_output);
+	}
 
 skip:
 	// Sends frame-done notifications.
